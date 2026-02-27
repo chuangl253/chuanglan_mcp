@@ -1,0 +1,2 @@
+[console_scripts]
+chuanglan-mcp = chuanglan_mcp.server:main

@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "MCP Server for Chuanglan 253 SMS Platform - 创蓝 253 短信平台 MCP 服务器"
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [
     {name = "ChuangLan", email = "support@chuanglan.com"}
 ]
@@ -32,12 +32,14 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "build>=1.4.0",
     "fastmcp>=0.1.0",
     "httpx>=0.25.0",
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",
     "python-dotenv>=1.0.0",
     "tenacity>=8.0.0",
+    "twine>=6.2.0",
 ]
 
 [project.optional-dependencies]
