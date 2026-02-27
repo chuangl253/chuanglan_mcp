@@ -1,0 +1,130 @@
+---
+language:
+  - python
+tags:
+  - mcp
+  - sms
+  - chuanglan
+  - 创蓝
+  - 短信
+  - fastmcp
+license: MIT
+base_model: null
+---
+
+# 创蓝 253 MCP Server
+
+## 模型介绍
+
+创蓝 253 MCP Server 是一个基于 FastMCP 框架实现的 MCP (Model Context Protocol) 服务器，为创蓝 253 短信平台提供标准化的接口封装。
+
+### 主要功能
+
+- **模板短信发送**: 使用预设模板发送验证码、通知等短信
+- **余额查询**: 实时查询账户剩余金额
+- **状态报告查询**: 查询短信发送状态和送达情况
+- **企业级代码**: 完整的类型注解、错误处理、日志记录
+
+### 适用场景
+
+- 验证码发送
+- 系统通知短信
+- 营销短信批量发送
+- 短信发送状态追踪
+
+### 技术特点
+
+- 基于 FastMCP 框架构建
+- 完整的 Pydantic 数据验证
+- 异步 I/O 支持
+- 自动重试机制
+- 详细的日志记录
+- 完善的测试覆盖
+
+## 安装方法
+
+### 1. 基础安装
+
+```bash
+pip install chuanglan-mcp-server
+```
+
+### 2. 从源码安装
+
+```bash
+git clone https://github.com/chuanglan/chuanglan-mcp-server.git
+cd chuanglan-mcp-server
+pip install -e .
+```
+
+## 使用示例
+
+### 1. 配置环境变量
+
+```bash
+export CHUANGLAN_ACCOUNT="your_account"
+export CHUANGLAN_PASSWORD="your_password"
+```
+
+### 2. 作为 MCP 服务器运行
+
+```bash
+chuanglan-mcp
+```
+
+### 3. 在 AI 工具中使用
+
+在 Claude Desktop 或 Cursor 中配置 MCP 服务器后即可使用短信发送功能。
+
+## 工具列表
+
+| 工具名称 | 描述 |
+|---------|------|
+| send_template_sms | 发送模板短信 |
+| query_balance | 查询余额 |
+| query_status | 查询发送状态 |
+| send_normal_sms | 发送普通短信 |
+
+## 依赖项
+
+- Python >= 3.10
+- fastmcp >= 0.1.0
+- httpx >= 0.25.0
+- pydantic >= 2.0.0
+- pydantic-settings >= 2.0.0
+- python-dotenv >= 1.0.0
+- tenacity >= 8.0.0
+
+## API 返回码
+
+| 返回码 | 说明 |
+|--------|------|
+| 0 | 发送成功 |
+| 101 | 无此用户名 |
+| 102 | 密码错误 |
+| 103 | 账户已冻结 |
+| 104 | 账户已过期 |
+| 105 | 账户已停用 |
+| 106 | 账户余额不足 |
+| 201 | 参数错误 |
+| 202 | 手机号格式错误 |
+| 204 | 模板 ID 不存在 |
+| 205 | 模板未审核 |
+| 301 | 系统异常 |
+| 302 | 系统繁忙 |
+
+## 相关文档
+
+- [创蓝 253 官方文档](https://doc.chuanglan.com/)
+- [FastMCP 文档](https://github.com/jlowin/fastmcp)
+- [MCP 协议文档](https://modelcontextprotocol.io/)
+
+## 作者信息
+
+- 作者：创蓝
+- 邮箱：support@chuanglan.com
+- 官网：https://www.253.com/
+
+## 许可证
+
+MIT License
