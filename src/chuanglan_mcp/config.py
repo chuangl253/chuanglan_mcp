@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     1. 环境变量
     2. .env 文件
     3. 默认值
+
+    注意：CHUANGLAN_ACCOUNT 和 CHUANGLAN_PASSWORD 不再用于存储客户账号
+    仅可用于设置测试账号（可选）
     """
 
     model_config = SettingsConfigDict(
@@ -26,18 +29,6 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
-    )
-
-    # 创蓝 API 配置
-    chuanglan_account: str = Field(
-        ...,
-        description="创蓝 API 账号",
-        alias="CHUANGLAN_ACCOUNT",
-    )
-    chuanglan_password: str = Field(
-        ...,
-        description="创蓝 API 密码",
-        alias="CHUANGLAN_PASSWORD",
     )
 
     # API 端点配置
@@ -81,17 +72,17 @@ class Settings(BaseSettings):
         alias="LOG_LEVEL",
     )
 
-    @property
-    def api_config(self) -> Dict[str, str]:
-        """获取 API 客户端配置"""
-        return {
-            "account": self.chuanglan_account,
-            "password": self.chuanglan_password,
-            "sms_url": self.sms_url,
-            "balance_url": self.balance_url,
-            "status_url": self.status_url,
-            "timeout": self.request_timeout,
-        }
+    # 测试账号配置（可选，仅用于开发环境测试）
+    chuanglan_account: Optional[str] = Field(
+        default=None,
+        description="测试账号（仅用于开发环境）",
+        alias="CHUANGLAN_ACCOUNT",
+    )
+    chuanglan_password: Optional[str] = Field(
+        default=None,
+        description="测试密码（仅用于开发环境）",
+        alias="CHUANGLAN_PASSWORD",
+    )
 
 
 @lru_cache
