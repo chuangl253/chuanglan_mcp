@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-black.svg)](https://github.com/astral-sh/ruff)
 
-**企业级创蓝 253 短信平台 MCP 服务器** - 基于 FastMCP 框架构建，提供短信发送、余额查询、状态报告等功能的标准化 MCP 接口。
+**企业级创蓝 253 短信平台 MCP 服务器** - 基于 FastMCP 框架构建，提供短信发送、余额查询等功能的标准化 MCP 接口。
 
 ## 快速开始
 
@@ -27,27 +27,34 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-编辑 `.env` 文件，根据您的部署模式进行配置：
+编辑 `.env` 文件：
 
-**单租户模式**（推荐用于单一客户独占部署）：
 ```bash
+# 必填：创蓝 API 账号密码（如果使用环境变量方式）
 CHUANGLAN_ACCOUNT=your_account
 CHUANGLAN_PASSWORD=your_password
-```
 
-**多租户模式**（推荐用于 SaaS 平台）：
-```bash
-# 不配置账号密码，每次调用时传入
+# API 地址配置（可选）
+CHUANGLAN_SMS_URL=https://smssh.253.com/msg/sms/v2/tpl/send
+CHUANGLAN_BALANCE_URL=https://smssh.253.com/msg/balance/v2/query
 ```
 
 ### 4. 运行服务
 
-```bash
-# 方式一：使用 fastmcp 运行
-fastmcp run src/chuanglan_mcp/server.py
+**支持 4 种传输方式：**
 
-# 方式二：直接运行
-python -m chuanglan_mcp
+```bash
+# 方式一：stdio（默认，用于 Claude Desktop）
+python -m chuanglan_mcp.server
+
+# 方式二：SSE（Server-Sent Events）
+python -m chuanglan_mcp.server --transport sse --port 8000
+
+# 方式三：Streamable HTTP
+python -m chuanglan_mcp.server --transport streamable-http --port 8000
+
+# 方式四：HTTP POST
+python -m chuanglan_mcp.server --transport http --port 8000
 ```
 
 ## 目录结构
@@ -69,7 +76,6 @@ chuanglan-mcp/
 │   │   └── response.py      # 响应模型
 │   └── tools/               # 工具模块
 │       ├── __init__.py
-│       ├── auth.py          # 认证工具
 │       ├── sms.py           # 短信工具
 │       └── balance.py       # 余额工具
 ├── tests/
@@ -82,77 +88,44 @@ chuanglan-mcp/
 
 ## MCP 工具
 
-| 工具 | 描述 | 必填参数 |
-|------|------|----------|
-| `configure_account` | 验证账号是否有效 | 单租户：无 / 多租户：account, password |
-| `send_template_sms` | 发送模板短信 | phone, template_id, params, (多租户：account, password) |
-| `query_balance` | 查询余额 | 单租户：无 / 多租户：account, password |
-| `send_normal_sms` | 发送普通短信 | phone, content, (多租户：account, password) |
+| 工具 | 描述 | 参数 |
+|------|------|------|
+| `send_template_sms` | 发送模板短信 | phone, template_id, params, account, password, signature, report, callback_url, uid, extend |
+| `query_balance` | 查询余额 | account, password |
 
 ### 工具示例
-
-#### configure_account - 验证账号
-
-```python
-# 多租户模式
-result = await configure_account(
-    account="N6000001",
-    password="your_password"
-)
-# 返回：{"success": True, "code": "0", "msg": "账号验证成功", "balance": 100.50}
-
-# 单租户模式（需在.env 中配置账号密码）
-result = await configure_account()
-```
 
 #### send_template_sms - 发送模板短信
 
 ```python
-# 单条短信
+# 传入账号密码
 result = await send_template_sms(
     phone="13800138000",
     template_id="1021143438",
     params=[{"param1": "张三", "param2": "13"}],
-    account="N6000001",      # 多租户模式必填
-    password="your_password"  # 多租户模式必填
-)
-
-# 多条短信
-result = await send_template_sms(
-    phone="13800138000,13900139000",
-    template_id="1021143438",
-    params=[
-        {"param1": "张三", "param2": "13"},
-        {"param1": "李四", "param2": "88"}
-    ],
     account="N6000001",
     password="your_password"
+)
+
+# 使用环境变量配置的账号
+result = await send_template_sms(
+    phone="13800138000",
+    template_id="1021143438",
+    params=[{"param1": "张三", "param2": "13"}]
 )
 ```
 
 #### query_balance - 查询余额
 
 ```python
-# 单租户模式
-result = await query_balance()
-
-# 多租户模式
+# 传入账号密码
 result = await query_balance(
     account="N6000001",
     password="your_password"
 )
-```
 
-#### send_normal_sms - 发送普通短信
-
-```python
-result = await send_normal_sms(
-    phone="13800138000",
-    content="您的验证码是 123456",
-    sign="【公司名称】",
-    account="N6000001",
-    password="your_password"
-)
+# 使用环境变量配置的账号
+result = await query_balance()
 ```
 
 ## 配置说明
@@ -162,72 +135,18 @@ result = await send_normal_sms(
 | 变量 | 必填 | 说明 |
 |------|------|------|
 | `CHUANGLAN_SMS_URL` | 否 | 短信发送地址（默认：https://smssh.253.com/msg/sms/v2/tpl/send） |
-| `CHUANGLAN_BALANCE_URL` | 否 | 余额查询地址（默认：https://smssh.253.com/msg/balance/json） |
-| `CHUANGLAN_STATUS_URL` | 否 | 状态报告查询地址（默认：https://smssh.253.com/msg/status/json） |
-| `CHUANGLAN_ACCOUNT` | 否 | 创蓝 API 账号（单租户模式必填） |
-| `CHUANGLAN_PASSWORD` | 否 | 创蓝 API 密码（单租户模式必填） |
-| `CHUANGLAN_API_KEY` | 否 | API 密钥（用于 HmacSHA256 签名） |
-| `ENABLE_SIGNATURE` | 否 | 是否启用 HmacSHA256 签名（默认：false） |
+| `CHUANGLAN_BALANCE_URL` | 否 | 余额查询地址（默认：https://smssh.253.com/msg/balance/v2/query） |
+| `CHUANGLAN_STATUS_URL` | 否 | 状态报告查询地址（默认：https://smssh.253.com/msg/status/v2/query） |
+| `CHUANGLAN_ACCOUNT` | 否 | 创蓝 API 账号（可选，不传则工具调用时需传入） |
+| `CHUANGLAN_PASSWORD` | 否 | 创蓝 API 密码（可选，不传则工具调用时需传入） |
 | `REQUEST_TIMEOUT` | 否 | 请求超时时间（默认：30 秒） |
 | `LOG_LEVEL` | 否 | 日志级别（默认：INFO） |
 
-### 运行模式
+### 凭证优先级
 
-#### 单租户模式
-
-适用于单一客户独占部署的场景（企业内部使用、私有化部署）。
-
-**特点**：
-- 通过环境变量配置账号密码
-- 工具调用时**无需**传入账号密码
-
-**配置**：
-```bash
-# .env 文件
-CHUANGLAN_ACCOUNT=M5418828
-CHUANGLAN_PASSWORD=your_password
-```
-
-**使用**：
-```python
-# 无需传入账号密码
-result = await query_balance()
-result = await send_template_sms(
-    phone="13800138000",
-    template_id="1020299641",
-    params=[{"param1": "123456"}]
-)
-```
-
-📖 详细文档：[docs/single-tenant-deployment.md](docs/single-tenant-deployment.md)
-
-#### 多租户模式
-
-适用于多客户共享服务的场景（SaaS 平台、API 代理服务）。
-
-**特点**：
-- 服务端不存储客户账号密码
-- 每次工具调用都**必须传入**账号密码
-
-**配置**：
-```bash
-# .env 文件 - 不配置账号密码
-CHUANGLAN_SMS_URL=https://smssh.253.com/msg/sms/v2/tpl/send
-```
-
-**使用**：
-```python
-# 必须传入账号密码
-result = await send_template_sms(
-    phone="13800138000",
-    template_id="1020299641",
-    params=[{"param1": "123456"}],
-    account="customer_account",  # 必填
-    password="customer_password"  # 必填
-)
-```
-
-📖 详细文档：[docs/multi-tenant-deployment.md](docs/multi-tenant-deployment.md)
+1. **工具调用时传入 account 和 password** → 使用传入的值
+2. **未传入** → 使用环境变量 `CHUANGLAN_ACCOUNT` 和 `CHUANGLAN_PASSWORD`
+3. **都未配置** → 抛出错误提示用户配置
 
 ## 安全最佳实践
 
@@ -248,17 +167,9 @@ result = await send_template_sms(
    - Azure Key Vault
    - HashiCorp Vault
 
-2. **启用 HmacSHA256 签名鉴权**
-   ```bash
-   CHUANGLAN_API_KEY=your_md5_password
-   ENABLE_SIGNATURE=true
-   ```
-
-3. **配置合理的超时和重试策略**
+2. **配置合理的超时和重试策略**
    ```bash
    REQUEST_TIMEOUT=30
-   REQUEST_MAX_RETRIES=3
-   REQUEST_RETRY_DELAY=1.0
    ```
 
 ## V2 API 说明
@@ -307,7 +218,6 @@ https://smssh.253.com/msg/sms/v2/tpl/send
 | 109 | 无发送额度 |
 | 116 | 签名不合法或未带签名 |
 | 129 | JSON 格式错误 |
-| 145 | 验签失败 |
 | 152 | 模板不存在 |
 
 完整返回码列表请参考 [docs/api-reference/error-codes.md](docs/api-reference/error-codes.md)

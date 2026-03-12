@@ -7,22 +7,19 @@
 - [ ] Python 3.10+ 已安装
 - [ ] 依赖已安装 (`pip install -r requirements.txt`)
 - [ ] 环境变量已配置
-  - [ ] `CHUANGLAN_ACCOUNT` (单租户模式)
-  - [ ] `CHUANGLAN_PASSWORD` (单租户模式)
+  - [ ] `CHUANGLAN_ACCOUNT`（可选，不配置则工具调用时需传入）
+  - [ ] `CHUANGLAN_PASSWORD`（可选，不配置则工具调用时需传入）
   - [ ] `CHUANGLAN_SMS_URL`
   - [ ] `CHUANGLAN_BALANCE_URL`
   - [ ] `LOG_LEVEL`
+  - [ ] `REQUEST_TIMEOUT`
 
 ### 安全配置
 
 - [ ] `.env` 文件未提交到版本控制
 - [ ] 使用环境变量或密钥管理服务存储凭证
-- [ ] 启用了 HmacSHA256 签名鉴权（可选）
-  - [ ] `CHUANGLAN_API_KEY` 已配置
-  - [ ] `ENABLE_SIGNATURE=true`
-- [ ] 配置了合理的超时和重试策略
+- [ ] 配置了合理的超时时间
   - [ ] `REQUEST_TIMEOUT=30`
-  - [ ] `REQUEST_MAX_RETRIES=3`
 
 ### 网络配置
 
@@ -63,10 +60,13 @@ export REQUEST_TIMEOUT=30
 ### 3. 启动服务
 
 ```bash
-# 使用 fastmcp
-fastmcp run chuanglan_mcp
+# 使用 stdio 传输（默认）
+python -m chuanglan_mcp.server
 
-# 或使用 systemd (Linux)
+# 使用 SSE 传输
+python -m chuanglan_mcp.server --transport sse --port 8000
+
+# 使用 systemd (Linux)
 sudo systemctl start chuanglan-mcp
 sudo systemctl enable chuanglan-mcp
 ```
@@ -77,17 +77,12 @@ sudo systemctl enable chuanglan-mcp
 
 - [ ] 查询余额测试
   ```bash
-  python -c "from chuanglan_mcp import query_balance; import asyncio; print(asyncio.run(query_balance()))"
+  python -c "from chuanglan_mcp.tools.balance import query_balance; import asyncio; print(asyncio.run(query_balance()))"
   ```
 
 - [ ] 发送短信测试
   ```bash
-  python -c "from chuanglan_mcp import send_template_sms; import asyncio; print(asyncio.run(send_template_sms('13800138000', '1020299641', [{'param1': 'test'}])))"
-  ```
-
-- [ ] 账号验证测试
-  ```bash
-  python -c "from chuanglan_mcp import configure_account; import asyncio; print(asyncio.run(configure_account()))"
+  python -c "from chuanglan_mcp.tools.sms import send_template_sms; import asyncio; print(asyncio.run(send_template_sms('13800138000', '1020299641', [{'param1': 'test'}])))"
   ```
 
 ### 性能测试

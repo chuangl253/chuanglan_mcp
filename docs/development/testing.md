@@ -11,10 +11,9 @@ pip install -r requirements-dev.txt
 ### 配置测试环境变量
 
 ```bash
-# 测试环境配置
+# 测试环境配置（测试时会清空这些变量）
 export CHUANGLAN_ACCOUNT=test_account
 export CHUANGLAN_PASSWORD=test_password
-export CHUANGLAN_SMS_URL=https://smssh-test.253.com/msg/sms/v2/tpl/send
 ```
 
 ## 运行测试
@@ -28,17 +27,14 @@ pytest tests/
 ### 运行特定测试
 
 ```bash
-# 运行单元测试
-pytest tests/unit/
-
-# 运行集成测试
-pytest tests/integration/
-
 # 运行特定测试文件
-pytest tests/unit/test_client.py
+pytest tests/test_client.py
+
+# 运行特定测试类
+pytest tests/test_client.py::TestChuanglanClientInit
 
 # 运行特定测试函数
-pytest tests/unit/test_client.py::test_send_template_sms
+pytest tests/test_client.py::TestChuanglanClientInit::test_init_with_settings
 ```
 
 ### 生成覆盖率报告
@@ -61,23 +57,19 @@ pytest tests/ --cov=chuanglan_mcp --cov-report=xml
 测试单个函数或类的功能：
 
 ```python
-# tests/unit/test_models.py
-from chuanglan_mcp.models import SmsSendRequest
+# tests/test_client.py
+from chuanglan_mcp.core import Settings
 
-def test_sms_request_validation():
-    request = SmsSendRequest(
-        phoneNumbers="13800138000",
-        templateId="1020299641",
-    )
-    assert request.phone_numbers == "13800138000"
+def test_default_values():
+    settings = Settings()
+    assert "253.com" in settings.sms_url
+    assert settings.request_timeout == 30
 ```
 
-### 集成测试
-
-测试模块间的集成：
+### 异步测试
 
 ```python
-# tests/integration/test_api.py
+# tests/test_client.py
 import pytest
 from chuanglan_mcp.tools import send_template_sms
 
@@ -95,16 +87,17 @@ async def test_send_sms():
 
 ## Mock 测试
 
-### 使用 pytest-mock
+### 使用 unittest.mock
 
 ```python
 import pytest
+from unittest.mock import AsyncMock, patch
 from chuanglan_mcp.core import ChuanglanClient
 
 @pytest.mark.asyncio
-async def test_client_with_mock(mocker):
+async def test_client_with_mock():
     # Mock HTTP 客户端
-    mock_client = mocker.AsyncMock()
+    mock_client = AsyncMock()
     mock_client.request.return_value = {"code": "000000"}
 
     client = ChuanglanClient(settings, http_client=mock_client)
@@ -171,7 +164,7 @@ jobs:
    ```python
    def test_invalid_phone_number():
        with pytest.raises(ValueError):
-           SmsSendRequest(phoneNumbers="invalid", templateId="123")
+           SmsSendRequest(phone_numbers="invalid", template_id="123")
    ```
 
 ## 常见问题
@@ -196,4 +189,15 @@ def test_slow_operation():
 
 ```bash
 pytest -m "not slow"
+```
+
+### Q: 如何测试异步函数？
+
+使用 `@pytest.mark.asyncio` 标记：
+
+```python
+@pytest.mark.asyncio
+async def test_async_function():
+    result = await some_async_function()
+    assert result is not None
 ```

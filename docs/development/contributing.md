@@ -170,7 +170,7 @@ Closes #123
 
 遇到问题？请查看：
 
-1. [常见问题](../deployment/single-tenant.md#常见问题)
+1. [README](../README.md) - 项目介绍和快速入门
 2. [GitHub Issues](https://github.com/chuanglan/chuanglan-mcp/issues)
 
 ## 联系方式

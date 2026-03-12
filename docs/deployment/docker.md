@@ -7,7 +7,7 @@
 - Docker >= 20.10
 - Docker Compose >= 2.0（可选）
 
-## 方式一：单租户模式部署
+## 快速开始
 
 ### 1. 使用环境变量运行
 
@@ -58,19 +58,6 @@ CHUANGLAN_PASSWORD=your_password
 
 ```bash
 docker compose up -d
-```
-
-## 方式二：多租户模式部署
-
-多租户模式无需配置账号密码：
-
-```bash
-docker run -d \
-  --name chuanglan-mcp \
-  -e CHUANGLAN_SMS_URL=https://smssh.253.com/msg/sms/v2/tpl/send \
-  -e LOG_LEVEL=INFO \
-  -p 8000:8000 \
-  ghcr.io/chuanglan/chuanglan-mcp:latest
 ```
 
 ## 构建自定义镜像

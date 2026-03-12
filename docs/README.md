@@ -5,8 +5,6 @@
 ## 快速开始
 
 - [README](../README.md) - 项目介绍和快速入门
-- [单租户部署指南](deployment/single-tenant.md) - 企业内部使用部署
-- [多租户部署指南](deployment/multi-tenant.md) - SaaS 平台部署
 
 ## 文档导航
 
@@ -14,9 +12,9 @@
 
 | 文档 | 描述 |
 |------|------|
-| [单租户部署](deployment/single-tenant.md) | 适用于单一客户独占部署的场景 |
-| [多租户部署](deployment/multi-tenant.md) | 适用于多客户共享服务的场景 |
 | [Docker 部署](deployment/docker.md) | 使用 Docker 容器化部署 |
+| [MCP 设置](deployment/mcp-setup.md) | MCP 服务器配置说明 |
+| [生产环境检查清单](deployment/production-checklist.md) | 生产环境部署检查清单 |
 
 ### 开发指南
 

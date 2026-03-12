@@ -21,7 +21,7 @@ pip install -r requirements.txt
 创建 `.env` 文件：
 
 ```bash
-# 单租户模式
+# 创蓝 API 账号密码（可选，不传则工具调用时需传入）
 CHUANGLAN_ACCOUNT=your_account
 CHUANGLAN_PASSWORD=your_password
 
@@ -161,9 +161,15 @@ python -m chuanglan_mcp
 }
 ```
 
-## 多租户模式配置
+## 凭证优先级
 
-多租户模式不在配置文件中存储账号密码：
+1. **工具调用时传入 account 和 password** → 使用传入的值
+2. **未传入** → 使用环境变量 `CHUANGLAN_ACCOUNT` 和 `CHUANGLAN_PASSWORD`
+3. **都未配置** → 抛出错误提示用户配置
+
+### 示例
+
+**配置环境变量方式**（推荐本地开发使用）：
 
 ```json
 {
@@ -173,7 +179,30 @@ python -m chuanglan_mcp
       "args": ["-m", "chuanglan_mcp"],
       "cwd": "/path/to/chuanglan-mcp",
       "env": {
-        "CHUANGLAN_SMS_URL": "https://smssh.253.com/msg/sms/v2/tpl/send",
+        "CHUANGLAN_ACCOUNT": "your_account",
+        "CHUANGLAN_PASSWORD": "your_password"
+      }
+    }
+  }
+}
+```
+
+调用时无需传入账号密码：
+```
+帮我发送短信到 13800138000，模板 ID 是 1020299641
+```
+
+**工具调用时传入凭证**（推荐多用户场景）：
+
+配置文件中不设置账号密码：
+```json
+{
+  "mcpServers": {
+    "chuanglan": {
+      "command": "python",
+      "args": ["-m", "chuanglan_mcp"],
+      "cwd": "/path/to/chuanglan-mcp",
+      "env": {
         "LOG_LEVEL": "INFO"
       }
     }
@@ -181,8 +210,7 @@ python -m chuanglan_mcp
 }
 ```
 
-调用时需要传入账号密码：
-
+调用时传入账号密码：
 ```
 帮我发送短信到 13800138000，使用账号 customer_a 和密码 password123
 ```
@@ -211,7 +239,7 @@ A: 检查 Python 路径是否正确，确保依赖已安装。
 
 **Q: 工具调用返回认证错误**
 
-A: 检查环境变量是否配置正确，或是否传入了账号密码（多租户模式）。
+A: 检查是否配置了账号密码（环境变量或工具调用时传入）。
 
 **Q: 短信发送失败**
 

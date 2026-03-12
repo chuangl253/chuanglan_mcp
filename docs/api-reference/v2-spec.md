@@ -8,7 +8,7 @@ https://smssh.253.com/msg/sms/v2/tpl/send
 
 ## 认证方式
 
-### 方式一：账号密码认证
+### 账号密码认证
 
 ```json
 {
@@ -17,27 +17,14 @@ https://smssh.253.com/msg/sms/v2/tpl/send
 }
 ```
 
-### 方式二：HmacSHA256 签名认证
-
-1. 将 `md5Password`、`timestamp`、`nonce` 三个字符串排序
-2. 将排序后的字符串拼接
-3. 使用 `md5Password` 作为密钥，对拼接后的字符串进行 HmacSHA256 签名
-4. 将签名结果添加到请求头 `X-QA-Hmac-Signature`
-
-```json
-{
-  "account": "your_account",
-  "timestamp": "1234567890",
-  "nonce": "abc123def456"
-}
-```
+注意：密码会使用 MD5 加密后传输。
 
 ## 请求参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | account | String | 是 | API 账号 |
-| password | String | 否 | API 密码（使用签名鉴权时可不传） |
+| password | String | 是 | API 密码（会使用 MD5 加密传输） |
 | phoneNumbers | String | 是 | 手机号，逗号分隔，最多 1000 个 |
 | templateId | String | 是 | 模板 ID |
 | templateParamJson | String | 否 | 模板变量参数，JSON 数组格式 |
