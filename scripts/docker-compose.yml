@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  chuanglan-mcp:
+    build:
+      context: ..
+      dockerfile: scripts/Dockerfile
+    image: chuanglan-mcp:latest
+    container_name: chuanglan-mcp
+    restart: unless-stopped
+
+    # 环境变量配置
+    environment:
+      # 单租户模式：配置账号密码
+      - CHUANGLAN_ACCOUNT=${CHUANGLAN_ACCOUNT:-}
+      - CHUANGLAN_PASSWORD=${CHUANGLAN_PASSWORD:-}
+
+      # API 端点配置
+      - CHUANGLAN_SMS_URL=${CHUANGLAN_SMS_URL:-https://smssh.253.com/msg/sms/v2/tpl/send}
+      - CHUANGLAN_BALANCE_URL=${CHUANGLAN_BALANCE_URL:-https://smssh1.253.com/msg/balance/json}
+      - CHUANGLAN_STATUS_URL=${CHUANGLAN_STATUS_URL:-https://smssh1.253.com/msg/status/json}
+
+      # 签名鉴权配置（可选）
+      - CHUANGLAN_API_KEY=${CHUANGLAN_API_KEY:-}
+      - ENABLE_SIGNATURE=${ENABLE_SIGNATURE:-false}
+
+      # 请求配置
+      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30}
+      - REQUEST_MAX_RETRIES=${REQUEST_MAX_RETRIES:-3}
+      - REQUEST_RETRY_DELAY=${REQUEST_RETRY_DELAY:-1.0}
+
+      # 日志配置
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+
+    # 端口映射（如需要）
+    # ports:
+    #   - "8000:8000"
+
+    # 日志配置
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "python", "-c", "print('OK')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+# 使用 Docker Secrets 管理敏感信息（可选）
+# secrets:
+#   chuanglan_account:
+#     external: true
+#   chuanglan_password:
+#     external: true

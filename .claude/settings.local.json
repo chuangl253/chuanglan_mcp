@@ -1,7 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(pip install:*)"
+      "Bash(pip install:*)",
+      "Bash(/d/program/anaconda/python.exe -m py_compile src/chuanglan_mcp/tools/__init__.py src/chuanglan_mcp/tools/auth.py src/chuanglan_mcp/tools/sms.py src/chuanglan_mcp/tools/balance.py src/chuanglan_mcp/tools/status.py)",
+      "Bash(/d/program/anaconda/python.exe -c \"from src.chuanglan_mcp import *; print\\('Import OK'\\); print\\('Version:', __version__\\)\")",
+      "Bash(cd D:/work/chuanglan-mcp && python -m py_compile src/chuanglan_mcp/__init__.py src/chuanglan_mcp/server.py src/chuanglan_mcp/core/__init__.py src/chuanglan_mcp/core/client.py src/chuanglan_mcp/core/config.py src/chuanglan_mcp/core/exceptions.py src/chuanglan_mcp/models/__init__.py src/chuanglan_mcp/models/request.py src/chuanglan_mcp/models/response.py src/chuanglan_mcp/tools/__init__.py src/chuanglan_mcp/tools/auth.py src/chuanglan_mcp/tools/sms.py src/chuanglan_mcp/tools/balance.py 2>&1)",
+      "Bash(cd D:/work/chuanglan-mcp && python -c \"from src.chuanglan_mcp import ChuanglanClient, Settings, send_template_sms, query_balance, configure_account; print\\('All imports successful'\\)\" 2>&1)",
+      "Bash(cd D:/work/chuanglan-mcp && python -m py_compile src/chuanglan_mcp/__init__.py src/chuanglan_mcp/server.py src/chuanglan_mcp/core/client.py src/chuanglan_mcp/core/config.py src/chuanglan_mcp/core/exceptions.py src/chuanglan_mcp/models/request.py src/chuanglan_mcp/models/response.py src/chuanglan_mcp/tools/auth.py src/chuanglan_mcp/tools/sms.py src/chuanglan_mcp/tools/balance.py 2>&1 && echo \"All files compiled successfully\")",
+      "Bash(cd D:/work/chuanglan-mcp && python -m py_compile tests/test_client.py tests/test_models.py tests/conftest.py 2>&1 && echo \"All test files compiled successfully\")",
+      "Bash(ls -la \"D:/work/chuanglan-mcp/\"*.py 2>/dev/null | head -20)"
     ]
   }
 }

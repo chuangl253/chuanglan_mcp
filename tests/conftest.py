@@ -3,9 +3,18 @@ pytest 测试配置
 """
 
 import pytest
-from dotenv import load_dotenv
+import sys
+import os
+
+# 添加 src 目录到 Python 路径，解决导入问题
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+
+# 清除环境变量避免影响测试
+os.environ.pop('CHUANGLAN_ACCOUNT', None)
+os.environ.pop('CHUANGLAN_PASSWORD', None)
 
 # 加载测试环境变量
+from dotenv import load_dotenv
 load_dotenv(".env.test", verbose=True)
 
 
@@ -31,3 +40,15 @@ def sample_template_id():
 def sample_params():
     """测试模板参数"""
     return {"code": "888888", "expire": "5"}
+
+
+@pytest.fixture
+def test_account():
+    """测试账号"""
+    return "test_account"
+
+
+@pytest.fixture
+def test_password():
+    """测试密码"""
+    return "test_password"

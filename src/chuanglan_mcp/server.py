@@ -2,9 +2,16 @@
 MCP 服务器入口
 
 基于 FastMCP 框架构建 MCP 服务器
-提供短信发送、余额查询、状态查询等工具
+提供短信发送、余额查询等工具
 
-多租户模式：每次工具调用都必须传入 account 和 password 参数
+凭证获取优先级：
+1. 工具调用时传入 account 和 password 参数
+2. 否则使用环境变量 CHUANGLAN_ACCOUNT 和 CHUANGLAN_PASSWORD 配置
+
+V2 API 说明：
+- 接口地址：https://smssh.253.com/msg/sms/v2/tpl/send
+- 支持 HmacSHA256 加密签名鉴权
+- 模板参数使用 JSON 数组格式
 """
 
 import logging
@@ -13,23 +20,11 @@ from fastmcp import FastMCP
 
 # 支持相对导入和绝对导入两种模式
 try:
-    from .config import settings
-    from .tools import (
-        send_template_sms,
-        send_normal_sms,
-        query_balance,
-        query_status,
-        configure_account,
-    )
+    from .core import settings
+    from .tools import send_template_sms, query_balance
 except ImportError:
-    from config import settings
-    from tools import (
-        send_template_sms,
-        send_normal_sms,
-        query_balance,
-        query_status,
-        configure_account,
-    )
+    from core import settings
+    from tools import send_template_sms, query_balance
 
 # 配置日志
 logging.basicConfig(
@@ -47,22 +42,37 @@ mcp = FastMCP(
 # 注册工具
 mcp.tool()(send_template_sms)
 mcp.tool()(query_balance)
-mcp.tool()(query_status)
-mcp.tool()(send_normal_sms)
-mcp.tool()(configure_account)
 
 
 def main() -> None:
-    """
-    启动 MCP 服务器
+    """启动 MCP 服务器
 
-    多租户模式说明：
-    - 本服务器不支持默认账号密码
-    - 每次工具调用都必须传入 account 和 password 参数
-    - 确保每个客户使用自己的创蓝账号
+    凭证获取优先级：
+    1. 工具调用时传入 account 和 password 参数
+    2. 否则使用环境变量 CHUANGLAN_ACCOUNT 和 CHUANGLAN_PASSWORD
+
+    V2 API 特性：
+    - 接口地址：https://smssh.253.com/msg/sms/v2/tpl/send
+    - 账号密码明文鉴权
+
+    环境变量配置：
+    - CHUANGLAN_SMS_URL: 短信发送地址（可选）
+    - CHUANGLAN_BALANCE_URL: 余额查询地址（可选）
+    - CHUANGLAN_STATUS_URL: 状态报告查询地址（可选）
+    - CHUANGLAN_ACCOUNT: 创蓝 API 账号（可选）
+    - CHUANGLAN_PASSWORD: 创蓝 API 密码（可选）
+    - REQUEST_TIMEOUT: 请求超时时间（可选，默认 30 秒）
+    - LOG_LEVEL: 日志级别（可选，默认 INFO）
     """
-    logger.info(f"Starting Chuanglan MCP Server v{mcp.version}")
-    logger.info("Multi-tenant mode: account/password required for each tool call")
+    logger.info(f"启动 Chuanglan MCP Server v{mcp.version}")
+    logger.info(f"当前短信接口：{settings.sms_url}")
+
+    if settings.chuanglan_account and settings.chuanglan_password:
+        logger.info("使用环境变量配置的账号")
+    else:
+        logger.info("工具调用时需传入 account/password 参数")
+
+    logger.info("鉴权方式：账号密码明文")
 
     # 运行服务器
     mcp.run()
