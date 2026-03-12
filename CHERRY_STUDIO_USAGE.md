@@ -17,11 +17,9 @@ pip install -r requirements.txt
 2. **配置环境变量（可选）**
 复制 `.env.example` 为 `.env`：
 ```bash
-# 单租户模式（配置账号密码）
+# 创蓝 API 账号密码（可选，不配置则工具调用时需传入）
 CHUANGLAN_ACCOUNT=N6000001
 CHUANGLAN_PASSWORD=your_password
-
-# 或者使用多租户模式（每次调用时传入账号密码）
 ```
 
 3. **在 Cherry Studio 中配置**
@@ -33,8 +31,12 @@ CHUANGLAN_PASSWORD=your_password
   "name": "chuanglan-mcp",
   "type": "stdio",
   "command": "D:\\program\\anaconda\\python.exe",
-  "args": ["-m", "chuanglan_mcp"],
-  "cwd": "D:\\work\\chuanglan-mcp\\src"
+  "args": ["-m", "chuanglan_mcp.server"],
+  "cwd": "D:\\work\\chuanglan-mcp",
+  "env": {
+    "CHUANGLAN_ACCOUNT": "N6000001",
+    "CHUANGLAN_PASSWORD": "your_password"
+  }
 }
 ```
 
@@ -60,17 +62,24 @@ CHUANGLAN_PASSWORD=your_password
 }
 ```
 
+### 方式四：SSE 远程服务器
+
+```json
+{
+  "name": "chuanglan-mcp",
+  "type": "sse",
+  "url": "http://your-server:8000/sse"
+}
+```
+
 ## 可用工具
 
 配置成功后，Cherry Studio 会自动发现以下工具：
 
 | 工具 | 描述 | 参数 |
 |------|------|------|
-| `configure_account` | 验证账号 | account, password |
 | `send_template_sms` | 发送模板短信 | phone, template_id, params, signature, account, password |
 | `query_balance` | 查询余额 | account, password |
-| `query_status` | 查询发送状态 | task_id, account, password, start_time, end_time |
-| `send_normal_sms` | 发送普通短信 | phone, content, sign, account, password |
 
 ## V2 API 重要说明
 
@@ -140,13 +149,6 @@ AI 会自动调用 `send_template_sms` 工具。
 帮我查询创蓝账户余额，账号是 N6000001，密码是 your_password
 ```
 
-### 查询发送状态
-
-```
-查询任务 ID 为 25071018345400902898000000000001 的短信发送状态
-账号 N6000001
-```
-
 ## 调试技巧
 
 ### 1. 检查 MCP 服务器状态
@@ -165,7 +167,7 @@ LOG_LEVEL=DEBUG
 
 在 Cherry Studio 中直接请求：
 ```
-调用 configure_account 工具，验证账号 N6000001
+帮我查询一下账户余额
 ```
 
 ## 常见问题
@@ -183,14 +185,13 @@ A: 请确认使用的是 API 密码，不是登录密码。建议直接复制避
 A: 确保 templateParamJson 是正确的 JSON 数组格式，如：`[{"param1": "值 1"}]`
 
 ### Q: 如何在生产环境使用？
-A: 建议使用多租户模式，不要在服务端存储客户账号密码。
+A: 建议每次调用时传入账号密码，不要在服务端存储客户凭证。
 
 ## 安全建议
 
-1. **多租户模式**：推荐每次调用都传入账号密码
+1. **凭证管理**：每次调用时传入账号密码，服务端不存储
 2. **环境变量**：敏感信息使用环境变量配置
 3. **日志脱敏**：账号密码在日志中自动脱敏显示
-4. **HmacSHA256 签名**：生产环境建议启用加密签名鉴权
 
 ## 更多信息
 

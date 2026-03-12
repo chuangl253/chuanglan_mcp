@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chuanglan-mcp-server"
-version = "1.0.0"
+version = "1.1.0"
 description = "MCP Server for Chuanglan 253 SMS Platform - 创蓝 253 短信平台 MCP 服务器"
 readme = "README.md"
 license = {text = "MIT"}

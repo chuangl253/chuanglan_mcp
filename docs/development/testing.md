@@ -74,7 +74,7 @@ import pytest
 from chuanglan_mcp.tools import send_template_sms
 
 @pytest.mark.asyncio
-async def test_send_sms():
+async def test_send_template_sms():
     result = await send_template_sms(
         phone="13800138000",
         template_id="1020299641",

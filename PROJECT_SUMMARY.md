@@ -1,4 +1,4 @@
-# 创蓝 253 MCP Server - 企业版
+# 创蓝 253 MCP Server - 项目总结
 
 ## 项目概述
 
@@ -12,32 +12,22 @@ chuanglan-mcp/
 │   ├── __init__.py          # 包初始化，导出所有公共 API
 │   ├── __main__.py          # 入口点
 │   ├── server.py            # MCP 服务器定义
-│   ├── client.py            # 创蓝 API 客户端
-│   ├── config.py            # 配置管理 (Pydantic Settings)
-│   ├── models.py            # 数据模型 (Pydantic)
-│   └── exceptions.py        # 自定义异常
+│   ├── core/                # 核心模块
+│   │   ├── client.py        # 创蓝 API 客户端
+│   │   ├── config.py        # 配置管理
+│   │   └── exceptions.py    # 自定义异常
+│   ├── models/              # 数据模型
+│   │   ├── request.py       # 请求模型
+│   │   └── response.py      # 响应模型
+│   └── tools/               # 工具模块
+│       ├── sms.py           # 短信工具
+│       └── balance.py       # 余额工具
 ├── tests/                   # 测试代码
-│   ├── conftest.py          # pytest 配置
-│   ├── test_client.py       # 客户端测试
-│   └── test_models.py       # 模型测试
-├── examples/                # 使用示例
-│   ├── basic_usage.py       # 基础用法
-│   └── advanced_usage.py    # 高级用法
-├── scripts/                 # 开发脚本
-│   ├── lint.py             # 代码检查
-│   └── test.py             # 运行测试
 ├── docs/                    # 文档
-│   ├── api.md              # API 文档
-│   └── deployment.md       # 部署指南
 ├── .env.example            # 环境变量示例
-├── .gitignore
-├── LICENSE
 ├── README.md
-├── modelscope-card.yaml    # 魔搭社区卡片
 ├── pyproject.toml          # 项目配置
-├── requirements.txt        # 生产依赖
-├── requirements-dev.txt    # 开发依赖
-└── setup.cfg               # 安装配置
+└── requirements.txt        # 依赖列表
 ```
 
 ## 核心特性
@@ -63,7 +53,7 @@ chuanglan-mcp/
 
 ### 4. 可测试性
 
-- **单元测试**: pytest 测试套件
+- **单元测试**: pytest 测试套件 (43 个测试)
 - **Mock 支持**: 易于模拟外部依赖
 - **CI/CD**: 支持持续集成
 
@@ -92,11 +82,17 @@ cp .env.example .env
 ### 4. 运行
 
 ```bash
-# 方式一：使用命令行
-chuanglan-mcp
+# stdio 传输（默认，用于 Claude Desktop）
+python -m chuanglan_mcp.server
 
-# 方式二：使用 Python 模块
-python -m chuanglan_mcp
+# SSE 传输（用于远程服务器）
+python -m chuanglan_mcp.server --transport sse --port 8000
+
+# Streamable HTTP 传输
+python -m chuanglan_mcp.server --transport streamable-http --port 8000
+
+# HTTP POST 传输
+python -m chuanglan_mcp.server --transport http --port 8000
 ```
 
 ## MCP 工具
@@ -105,39 +101,33 @@ python -m chuanglan_mcp
 |------|------|
 | `send_template_sms` | 发送模板短信 |
 | `query_balance` | 查询余额 |
-| `query_status` | 查询发送状态 |
-| `send_normal_sms` | 发送普通短信 |
+
+## 凭证优先级
+
+1. **工具调用时传入 account 和 password** → 使用传入的值
+2. **未传入** → 使用环境变量 `CHUANGLAN_ACCOUNT` 和 `CHUANGLAN_PASSWORD`
+3. **都未配置** → 抛出错误提示用户配置
 
 ## 开发
 
 ### 运行测试
 
 ```bash
-python scripts/test.py
+pytest tests/
 ```
 
 ### 代码检查
 
 ```bash
-python scripts/lint.py
+ruff check src/
+ruff format src/
 ```
-
-## 部署到魔搭社区
-
-1. 访问 https://modelscope.cn/ 注册账号
-2. 创建新模型
-3. 上传项目文件
-4. 填写模型卡片（使用 `modelscope-card.yaml`）
-5. 发布版本
-
-详细步骤请参考 `docs/deployment.md`
 
 ## 相关资源
 
 - [创蓝 253 官网](https://www.253.com/)
 - [创蓝 API 文档](https://doc.chuanglan.com/)
 - [FastMCP 文档](https://github.com/jlowin/fastmcp)
-- [魔搭社区](https://modelscope.cn/)
 
 ## 许可证
 

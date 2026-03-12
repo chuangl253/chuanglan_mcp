@@ -45,14 +45,30 @@ ruff format src/ tests/
 所有公共函数和类必须有完整的类型注解：
 
 ```python
-from typing import Optional, Dict, List
+from typing import Optional, List, Dict
 
-def send_sms(
+async def send_template_sms(
     phone: str,
     template_id: str,
     params: Optional[List[Dict[str, str]]] = None,
+    account: Optional[str] = None,
+    password: Optional[str] = None,
 ) -> dict:
-    """发送短信"""
+    """发送模板短信
+
+    Args:
+        phone: 接收手机号
+        template_id: 模板 ID
+        params: 模板变量参数
+        account: 创蓝 API 账号（可选）
+        password: 创蓝 API 密码（可选）
+
+    Returns:
+        dict: 发送响应
+
+    Raises:
+        ChuanglanAuthError: 认证失败时抛出
+    """
     ...
 ```
 
