@@ -304,7 +304,7 @@ pip install build
 python -m build
 
 # 安装
-pip install dist/chuanglan_mcp_server-*.whl
+pip install dist/chuanglan_mcp-*.whl
 ```
 
 ### Docker 部署
@@ -325,7 +325,7 @@ docker run -d \
 ## 相关资源
 
 - [创蓝 V2 API 文档](https://doc.chuanglan.com/document/HAQYSZKH9HT5Z50L)
-- [创蓝 253 官网](https://www.253.com/)
+- [创蓝 253 官网](https://www.chuanglan.com/)
 - [FastMCP 文档](https://github.com/jlowin/fastmcp)
 - [MCP 协议](https://modelcontextprotocol.io/)
 - [Pydantic v2 文档](https://docs.pydantic.dev/latest/)
