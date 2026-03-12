@@ -82,8 +82,6 @@ chuanglan-mcp
 |---------|------|
 | send_template_sms | 发送模板短信 |
 | query_balance | 查询余额 |
-| query_status | 查询发送状态 |
-| send_normal_sms | 发送普通短信 |
 
 ## 依赖项
 
