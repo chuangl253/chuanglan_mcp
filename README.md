@@ -47,7 +47,7 @@ CHUANGLAN_BALANCE_URL=https://smssh.253.com/msg/balance/v2/query
 # 方式一：stdio（默认，用于 Claude Desktop）
 python -m chuanglan_mcp.server
 
-# 方式二：SSE（Server-Sent Events）
+# 方式二：SSE（Server-Sent Events，用于远程服务器）
 python -m chuanglan_mcp.server --transport sse --port 8000
 
 # 方式三：Streamable HTTP
@@ -55,6 +55,44 @@ python -m chuanglan_mcp.server --transport streamable-http --port 8000
 
 # 方式四：HTTP POST
 python -m chuanglan_mcp.server --transport http --port 8000
+```
+
+**客户端配置示例：**
+
+```json
+// stdio 配置（Claude Desktop、Cursor）
+{
+  "mcpServers": {
+    "chuanglan": {
+      "command": "python",
+      "args": ["-m", "chuanglan_mcp.server"],
+      "env": {
+        "CHUANGLAN_ACCOUNT": "your_account",
+        "CHUANGLAN_PASSWORD": "your_password"
+      }
+    }
+  }
+}
+
+// SSE 配置（远程服务器）
+{
+  "mcpServers": {
+    "chuanglan": {
+      "type": "sse",
+      "url": "http://your-server:8000/sse"
+    }
+  }
+}
+
+// Streamable HTTP 配置
+{
+  "mcpServers": {
+    "chuanglan": {
+      "type": "streamable-http",
+      "url": "http://your-server:8000/streamable-http"
+    }
+  }
+}
 ```
 
 ## 目录结构

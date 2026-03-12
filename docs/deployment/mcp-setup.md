@@ -161,6 +161,68 @@ python -m chuanglan_mcp
 }
 ```
 
+## 传输方式
+
+项目支持 4 种 MCP 传输方式：
+
+### stdio（默认）
+
+用于本地开发和 Claude Desktop 集成：
+
+```bash
+python -m chuanglan_mcp.server
+```
+
+### SSE（Server-Sent Events）
+
+用于远程服务器部署：
+
+```bash
+python -m chuanglan_mcp.server --transport sse --port 8000
+```
+
+配置示例（使用 HTTP 远程 MCP）：
+
+```json
+{
+  "mcpServers": {
+    "chuanglan": {
+      "type": "sse",
+      "url": "http://your-server:8000/sse"
+    }
+  }
+}
+```
+
+### Streamable HTTP
+
+可流式 HTTP 传输：
+
+```bash
+python -m chuanglan_mcp.server --transport streamable-http --port 8000
+```
+
+配置示例：
+
+```json
+{
+  "mcpServers": {
+    "chuanglan": {
+      "type": "streamable-http",
+      "url": "http://your-server:8000/streamable-http"
+    }
+  }
+}
+```
+
+### HTTP POST
+
+传统 HTTP POST 传输：
+
+```bash
+python -m chuanglan_mcp.server --transport http --port 8000
+```
+
 ## 凭证优先级
 
 1. **工具调用时传入 account 和 password** → 使用传入的值
